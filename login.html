@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - PLANMYEXAM</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #d4e9e2 0%, #a9ccd1 100%);
+            --glass-card: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-main: #4a5568;
+            --accent-blue: #7ba7bc;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--glass-card);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h2 { margin-bottom: 25px; font-weight: 600; color: #2d3748; }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.5);
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus {
+            border-color: var(--accent-blue);
+            background: #fff;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border-radius: 15px;
+            border: none;
+            background: #fff;
+            color: var(--text-main);
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .btn-submit:hover {
+            background: var(--accent-blue);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .footer-text {
+            margin-top: 25px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .footer-text a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <h2>Welcome Back</h2>
+    
+    <form id="loginForm">
+        <div class="input-group">
+            <label>User ID</label>
+            <input type="text" id="uName" placeholder="Enter your User ID" required>
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="pWord" placeholder="Enter password" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Login</button>
+    </form>
+
+    <div class="footer-text">
+        Don't have an account? <a href="register.html">Sign up</a>
+    </div>
+</div>
+
+<script type="module">
+    import { db } from './firebase-config.js';
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const loginForm = document.getElementById('loginForm');
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const userId = document.getElementById('uName').value.trim().toLowerCase();
+        const password = document.getElementById('pWord').value;
+
+        try {
+            // 1. Look for the student document in Firebase
+            const docRef = doc(db, "students", userId);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                const userData = docSnap.data();
+
+                // 2. Simple Logic: Check if password matches
+                if (userData.password === password) {
+                    // 3. Save the Session locally so other pages know who is logged in
+                    localStorage.setItem("userRoll", userId);
+                    
+                    alert("Login Successful! 🚀");
+                    window.location.href = "index.html"; // Send to Dashboard
+                } else {
+                    alert("Incorrect Password. Please try again.");
+                }
+            } else {
+                alert("User ID not found. Please register first.");
+            }
+        } catch (error) {
+            console.error("Login Error:", error);
+            alert("Connection error. Make sure your Firebase rules are set to 'true'.");
+        }
+    });
+</script>
+</body>
+</html>

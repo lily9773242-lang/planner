@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Flashcards - PlanMyExam</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --pastel-blue: #e3f2fd;
+            --pastel-green: #e8f5e9;
+            --mint-green: #66bb6a;
+            --text-dark: #2c3e50;
+            --white-glass: rgba(255, 255, 255, 0.9);
+            --sidebar-width: 260px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; display: flex; overflow-x: hidden; }
+
+        /* Sidebar Styling */
+        .sidebar { width: var(--sidebar-width); background: white; height: 100vh; position: fixed; padding: 30px 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.05); z-index: 10; }
+        .logo { font-size: 1.5rem; font-weight: 600; color: var(--mint-green); margin-bottom: 40px; text-align: center; }
+        .sidebar ul { list-style: none; }
+        .sidebar ul li { padding: 15px; margin-bottom: 10px; border-radius: 12px; }
+        .sidebar ul li a { text-decoration: none; color: var(--text-dark); display: flex; align-items: center; gap: 15px; }
+        .sidebar li.active { background: var(--pastel-green); }
+
+        .content { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; }
+
+        /* Manual Input Section */
+        .glass-card {
+            background: var(--white-glass);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+
+        input, textarea {
+            width: 100%; padding: 12px; margin: 8px 0;
+            border: 2px solid var(--pastel-blue); border-radius: 10px; outline: none;
+        }
+
+        .btn { padding: 12px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-manual { background: var(--mint-green); color: white; width: 100%; }
+        .btn-study { background: #5c6bc0; color: white; padding: 10px 25px; display: none; }
+
+        /* Card Grid */
+        .flashcard-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+
+        .flip-card { background-color: transparent; width: 100%; height: 220px; perspective: 1000px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card:hover .flip-card-inner, .flipped { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 25px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .card-front { background: white; color: var(--text-dark); border: 1px solid #eee; }
+        .card-back { background: var(--mint-green); color: white; transform: rotateY(180deg); }
+
+        .subject-tag { position: absolute; top: 15px; left: 15px; font-size: 0.7rem; font-weight: 600; background: var(--pastel-blue); padding: 4px 10px; border-radius: 20px; color: var(--text-dark); }
+        .delete-card { position: absolute; top: 15px; right: 15px; color: #ef9a9a; cursor: pointer; transition: 0.3s; }
+        .delete-card:hover { color: #d32f2f; }
+
+        /* Study Mode Overlay */
+        #studyOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); backdrop-filter: blur(8px);
+            display: none; z-index: 1000; align-items: center; justify-content: center; flex-direction: column;
+        }
+        .study-card-wrapper { width: 450px; height: 320px; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+
+<nav class="sidebar">
+    <h2 class="logo">PlanMyExam</h2>
+    <ul>
+        <li><a href="index.html"><i class="fas fa-home"></i> Dashboard</a></li>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+        <li><a href="epinput.html"><i class="fas fa-calendar-alt"></i> Exam Planner</a></li>
+        <li><a href="tracker.html"><i class="fas fa-tasks"></i> Study Tracker</a></li>
+        <li><a href="performance.html"><i class="fas fa-chart-bar"></i> Performance</a></li>
+        <li class="active"><a href="flashcards.html"><i class="fas fa-clone"></i> Flashcards</a></li>
+        <li><a href="pyq.html"><i class="fas fa-history"></i> PYQ Analyzer</a></li>
+        <li><a href="chat.html"><i class="fas fa-robot"></i> Mentor AI</a></li>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+        <li><a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+    </ul>
+</nav>
+
+<main class="content">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <div>
+            <h1>Smart Flashcards</h1>
+            <p>Create and master your study material manually.</p>
+        </div>
+        <button class="btn btn-study" id="studyBtn" onclick="startStudyMode()">
+            <i class="fas fa-play"></i> Start Study Mode
+        </button>
+    </header>
+
+    <div class="glass-card">
+        <h3><i class="fas fa-pen"></i> Add New Flashcard</h3>
+        <input type="text" id="manSub" placeholder="Subject (e.g. Java)">
+        <input type="text" id="manQ" placeholder="Question">
+        <textarea id="manA" rows="2" placeholder="Answer"></textarea>
+        <button class="btn btn-manual" onclick="addManual()">Save Card</button>
+    </div>
+
+    <div class="flashcard-container" id="cardGrid"></div>
+</main>
+
+<div id="studyOverlay">
+    <button onclick="exitStudy()" style="position:absolute; top:30px; right:30px; color:white; background:none; border:none; font-size:2rem; cursor:pointer;">&times;</button>
+    <div class="study-card-wrapper" id="studyCardWrapper"></div>
+    <div style="display:flex; gap:20px; align-items:center; color:white;">
+        <button onclick="prevCard()" style="padding:15px; border-radius:50%; border:none; cursor:pointer;"><i class="fas fa-chevron-left"></i></button>
+        <span id="studyProgress">0 / 0</span>
+        <button onclick="nextCard()" style="padding:15px; border-radius:50%; border:none; cursor:pointer;"><i class="fas fa-chevron-right"></i></button>
+    </div>
+</div>
+
+<script type="module">
+    import { db } from './firebase-config.js';
+    import { collection, addDoc, getDocs, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    let allCards = [];
+    const userRoll = localStorage.getItem("userRoll") || "yams";
+
+    // 1. Fetch Cards from Firebase
+    async function loadCards() {
+        const q = query(collection(db, "students", userRoll, "flashcards"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        allCards = [];
+        snap.forEach(d => allCards.push({ id: d.id, ...d.data() }));
+        
+        document.getElementById('studyBtn').style.display = allCards.length > 0 ? 'block' : 'none';
+        renderGrid();
+    }
+
+    // 2. Display Cards in Grid
+    function renderGrid() {
+        const grid = document.getElementById('cardGrid');
+        grid.innerHTML = allCards.map(card => `
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="card-front">
+                        <span class="subject-tag">${card.sub}</span>
+                        <i class="fas fa-trash delete-card" onclick="deleteCard('${card.id}')"></i>
+                        <p><strong>${card.q}</strong></p>
+                    </div>
+                    <div class="card-back"><p>${card.a}</p></div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // 3. Add New Card
+    window.addManual = async function() {
+        const sub = document.getElementById('manSub');
+        const q = document.getElementById('manQ');
+        const a = document.getElementById('manA');
+
+        if(!sub.value || !q.value || !a.value) return alert("Fill all fields!");
+
+        await addDoc(collection(db, "students", userRoll, "flashcards"), {
+            sub: sub.value, q: q.value, a: a.value, createdAt: new Date()
+        });
+
+        sub.value = ''; q.value = ''; a.value = '';
+        loadCards();
+    }
+
+    // 4. Delete Card
+    window.deleteCard = async function(id) {
+        if(confirm("Delete this card?")) {
+            await deleteDoc(doc(db, "students", userRoll, "flashcards", id));
+            loadCards();
+        }
+    }
+
+    // --- Study Mode Logic ---
+    let idx = 0;
+    window.startStudyMode = () => { idx = 0; document.getElementById('studyOverlay').style.display = 'flex'; showStudyCard(); }
+    window.exitStudy = () => document.getElementById('studyOverlay').style.display = 'none';
+    
+    function showStudyCard() {
+        const card = allCards[idx];
+        document.getElementById('studyCardWrapper').innerHTML = `
+            <div class="flip-card" style="height:100%" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="card-front"><span class="subject-tag">${card.sub}</span><p style="font-size:1.2rem;">${card.q}</p></div>
+                    <div class="card-back"><p>${card.a}</p></div>
+                </div>
+            </div>`;
+        document.getElementById('studyProgress').innerText = `${idx + 1} / ${allCards.length}`;
+    }
+
+    window.nextCard = () => { if(idx < allCards.length - 1) { idx++; showStudyCard(); } }
+    window.prevCard = () => { if(idx > 0) { idx--; showStudyCard(); } }
+
+    window.onload = loadCards;
+</script>
+</body>
+</html>

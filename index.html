@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLANMYEXAM - Student Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+    <style>
+        :root {
+            --bg-pastel: #fdfcf0; 
+            --card-exam: #fce4ec; 
+            --card-tracker: #e8f5e9; 
+            --card-perf: #e3f2fd; 
+            --card-flash: #fff3e0; 
+            --card-pyq: #f3e5f5; 
+            --card-bot: #e0f2f1; 
+            --text-dark: #455a64;
+            --mint-green: #66bb6a;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-pastel);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        .dashboard-wrapper {
+            width: 90%;
+            max-width: 1100px;
+            background: white;
+            border-radius: 40px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        /* Progress Bar at Top */
+        .overall-progress-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #eee;
+        }
+
+        .pb-container { height: 10px; background: #e0e0e0; border-radius: 10px; margin-top: 10px; overflow: hidden; }
+        .pb-fill { height: 100%; width: 0%; background: var(--mint-green); transition: 1s ease; }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            border-radius: 25px;
+            padding: 25px;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .card:hover { transform: translateY(-8px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+
+        .c-exam { background-color: var(--card-exam); }
+        .c-tracker { background-color: var(--card-tracker); }
+        .c-perf { background-color: var(--card-perf); }
+        .c-flash { background-color: var(--card-flash); }
+        .c-pyq { background-color: var(--card-pyq); }
+        .c-bot { background-color: var(--card-bot); }
+
+        .icon { font-size: 1.8rem; margin-bottom: 10px; }
+        .card h3 { margin: 5px 0; font-size: 1.1rem; }
+        .card p { font-size: 0.8rem; opacity: 0.8; margin-bottom: 20px; }
+
+        .action-btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.7);
+            color: var(--text-dark);
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .user-controls a { text-decoration: none; font-size: 0.9rem; margin-left: 15px; color: var(--text-dark); font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+    <div class="dashboard-header">
+        <div>
+            <h1 style="margin: 0; font-size: 1.8rem; color: var(--mint-green);">PLANMYEXAM</h1>
+            <p id="welcomeUser" style="margin: 5px 0 0; opacity: 0.7;">Welcome back, Student!</p>
+        </div>
+        <div class="user-controls">
+            <a href="login.html" style="color: #e74c3c;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="overall-progress-card">
+        <div style="display:flex; justify-content: space-between; align-items: center;">
+            <span style="font-weight: 600;">Overall Preparation Status</span>
+            <span id="totalPercent" style="color: var(--mint-green); font-weight: bold;">0%</span>
+        </div>
+        <div class="pb-container">
+            <div class="pb-fill" id="mainProgressBar"></div>
+        </div>
+    </div>
+
+    <div class="grid-container">
+        <a href="epinput.html" class="card c-exam">
+            <div>
+                <div class="icon">📅</div>
+                <h3>Exam Planner</h3>
+                <p>Create study schedules and manage dates</p>
+            </div>
+            <div class="action-btn">Open</div>
+        </a>
+
+        <a href="tracker.html" class="card c-tracker">
+            <div>
+                <div class="icon">✅</div>
+                <h3>Study Tracker</h3>
+                <p>Track daily syllabus completion status</p>
+            </div>
+            <div class="action-btn">Track</div>
+        </a>
+
+        <a href="performance.html" class="card c-perf">
+            <div>
+                <div class="icon">📊</div>
+                <h3>Performance</h3>
+                <p>Identify strengths and improvement trends</p>
+            </div>
+            <div class="action-btn">Analyze</div>
+        </a>
+
+        <a href="flashcards.html" class="card c-flash">
+            <div>
+                <div class="icon">💡</div>
+                <h3>Flashcards</h3>
+                <p>Revise concepts through active recall</p>
+            </div>
+            <div class="action-btn">Practice</div>
+        </a>
+
+        <a href="pyq.html" class="card c-pyq">
+            <div>
+                <div class="icon">📝</div>
+                <h3>PYQ Analyzer</h3>
+                <p>Analyze previous years' question trends</p>
+            </div>
+            <div class="action-btn">View Trends</div>
+        </a>
+
+        <a href="chat.html" class="card c-bot">
+            <div>
+                <div class="icon">🤖</div>
+                <h3>Chatbot</h3>
+                <p>Get study guidance from your Mentor AI</p>
+            </div>
+            <div class="action-btn">Start Chat</div>
+        </a>
+    </div>
+</div>
+
+<script type="module">
+    import { db } from './firebase-config.js';
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    async function loadDashboardStats() {
+        // Use the same Roll Number key as the other pages
+        const userRoll = localStorage.getItem("userRoll") || "Student";
+        const welcomeText = document.getElementById('welcomeUser');
+        const totalPercentText = document.getElementById('totalPercent');
+        const progressBar = document.getElementById('mainProgressBar');
+
+        welcomeText.innerText = `Welcome back, ${userRoll.toUpperCase()}! 👋`;
+
+        try {
+            // Fetch all plans for this specific student from the cloud
+            const querySnapshot = await getDocs(collection(db, "students", userRoll, "plans"));
+            
+            let totalTasks = 0;
+            let completedTasks = 0;
+
+            if (querySnapshot.empty) {
+                welcomeText.innerText = `Ready to start studying, ${userRoll.toUpperCase()}? Create your first plan!`;
+                return;
+            }
+
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                const plan = data.plan || [];
+                
+                totalTasks += plan.length;
+                completedTasks += plan.filter(p => p.completed).length;
+            });
+
+            if (totalTasks > 0) {
+                const globalPercent = Math.round((completedTasks / totalTasks) * 100);
+                
+                // Visual Updates
+                totalPercentText.innerText = `${globalPercent}%`;
+                progressBar.style.width = `${globalPercent}%`;
+                
+                // Change color if they are doing really well!
+                if (globalPercent > 80) {
+                    progressBar.style.backgroundColor = "#4caf50"; // Darker green
+                }
+            }
+        } catch (e) { 
+            console.error("Dashboard Sync Error:", e);
+            welcomeText.innerText = "Offline Mode: Connect to Firebase to see stats.";
+        }
+    }
+
+    // Run the load function when the page opens
+    window.onload = loadDashboardStats;
+</script>
+<script type="module" src="script.js"></script>
+</body>
+</html>

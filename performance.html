@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Subject Analyser - PlanMyExam</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --pastel-blue: #e3f2fd;
+            --pastel-green: #e8f5e9;
+            --mint-green: #66bb6a;
+            --text-dark: #2c3e50;
+            --white-glass: rgba(255, 255, 255, 0.9);
+            --sidebar-width: 260px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; display: flex; color: var(--text-dark); }
+
+        /* Sidebar */
+        .sidebar { width: var(--sidebar-width); background: white; height: 100vh; position: fixed; padding: 30px 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.05); }
+        .logo { font-size: 1.5rem; font-weight: 600; color: var(--mint-green); margin-bottom: 40px; text-align: center; }
+        .sidebar ul { list-style: none; }
+        .sidebar ul li { padding: 15px; margin-bottom: 10px; border-radius: 12px; }
+        .sidebar ul li a { text-decoration: none; color: var(--text-dark); display: flex; align-items: center; gap: 15px; }
+        .sidebar li.active { background: var(--pastel-green); }
+
+        /* Content */
+        .content { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; }
+
+        .grid-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 30px; align-items: start; }
+
+        .glass-card {
+            background: var(--white-glass);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        /* Form Styling */
+        .input-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 20px; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; }
+        input { width: 100%; padding: 10px; border: 2px solid var(--pastel-blue); border-radius: 8px; outline: none; }
+        
+        .btn-add { background: var(--mint-green); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; height: 42px; font-weight: 600; }
+
+        /* Table Styling */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 12px; border-bottom: 2px solid var(--pastel-blue); font-size: 0.9rem; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 0.85rem; }
+
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+        .badge-high { background: #c8e6c9; color: #2e7d32; }
+        .badge-mid { background: #fff9c4; color: #f9a825; }
+        .badge-low { background: #ffcdd2; color: #c62828; }
+
+        .delete-btn { color: #ccc; cursor: pointer; transition: 0.2s; }
+        .delete-btn:hover { color: #e74c3c; }
+
+        /* Chart Area */
+        .chart-container { height: 300px; width: 100%; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+   <nav class="sidebar">
+    <h2 class="logo">PlanMyExam</h2>
+    <ul>
+        <li>
+            <a href="index.html">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+        </li>
+        
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+
+        <li >
+            <a href="epinput.html"><i class="fas fa-calendar-alt"></i> Exam Planner</a>
+        </li>
+        <li>
+            <a href="tracker.html"><i class="fas fa-tasks"></i> Study Tracker</a>
+        </li>
+        <li class="active">
+            <a href="performance.html"><i class="fas fa-chart-bar"></i> Performance Analyzer</a>
+        </li>
+        <li>
+            <a href="flashcards.html"><i class="fas fa-clone"></i> Flashcards</a>
+        </li>
+        <li>
+            <a href="pyq.html"><i class="fas fa-history"></i> PYQ Analyzer</a>
+        </li>
+        <li>
+            <a href="chat.html"><i class="fas fa-robot"></i> Chatbot</a>
+        </li>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+        
+        <li><a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+    </ul>
+</nav>
+
+    <main class="content">
+        <header style="margin-bottom: 30px;">
+            <h1>Analyser</h1>
+            <p>Compare your performance across different subjects.</p>
+        </header>
+
+        <div class="grid-layout">
+            <div class="left-col">
+                <div class="glass-card">
+                    <h3><i class="fas fa-plus-circle"></i> Add Subject Score</h3>
+                    <div class="input-row" style="margin-top: 15px;">
+                        <div>
+                            <label>Subject Name</label>
+                            <input type="text" id="subName" placeholder="e.g. Physics">
+                        </div>
+                        <div>
+                            <label>Marks</label>
+                            <input type="number" id="subMarks" placeholder="85">
+                        </div>
+                        <div>
+                            <label>Total</label>
+                            <input type="number" id="subTotal" placeholder="100">
+                        </div>
+                        <button class="btn-add" onclick="addSubjectData()">Add</button>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="right-col">
+                <div class="glass-card">
+                    <h3><i class="fas fa-chart-line"></i> Performance Overview</h3>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card" id="aiInsight" style="display: none;">
+                    <h3><i class="fas fa-lightbulb"></i> Study Recommendation</h3>
+                    <p id="insightText" style="font-size: 0.9rem; margin-top: 10px; line-height: 1.6;"></p>
+                </div>
+            </div>
+        </div>
+    </main>
+<script type="module">
+    import { db } from './firebase-config.js';
+    import { 
+        collection, 
+        getDocs, 
+        doc, 
+        setDoc, 
+        deleteDoc 
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    let performanceChart;
+    // Standardized to match your Tracker code
+    const userRoll = localStorage.getItem("userRoll") || "yams";
+
+    // --- Add a score to the Cloud ---
+    window.addSubjectData = async function() {
+        const subName = document.getElementById('subName').value.trim();
+        const marks = parseFloat(document.getElementById('subMarks').value);
+        const total = parseFloat(document.getElementById('subTotal').value);
+
+        if (!subName || isNaN(marks) || isNaN(total)) {
+            alert("Please fill all fields correctly!");
+            return;
+        }
+
+        const percentage = Math.round((marks / total) * 100);
+
+        try {
+            // Save to the new Firebase project we set up in VS Code
+            await setDoc(doc(db, "students", userRoll, "manual_scores", subName.toLowerCase()), {
+                subject: subName,
+                percentage: percentage,
+                timestamp: new Date()
+            });
+
+            alert(subName + " score added to cloud!");
+            document.getElementById('subName').value = "";
+            document.getElementById('subMarks').value = "";
+            document.getElementById('subTotal').value = "";
+            analyzePerformance(); // Refresh data without reloading page
+        } catch (error) {
+            console.error("Error adding score:", error);
+            alert("Failed to save. Make sure you ran 'firebase deploy' for rules!");
+        }
+    }
+
+    // --- Fetch and Analyze Data ---
+    async function analyzePerformance() {
+        const tbody = document.getElementById('subjectTableBody');
+        tbody.innerHTML = '<tr><td colspan="4">Analyzing Cloud Data...</td></tr>';
+
+        try {
+            const querySnapshot = await getDocs(collection(db, "students", userRoll, "manual_scores"));
+            tbody.innerHTML = '';
+            
+            let labels = [];
+            let dataPoints = [];
+
+            if (querySnapshot.empty) {
+                tbody.innerHTML = '<tr><td colspan="4">No data found. Add your first score!</td></tr>';
+                return;
+            }
+
+            querySnapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                const subject = data.subject.toUpperCase();
+                const percentage = data.percentage;
+
+                labels.push(subject);
+                dataPoints.push(percentage);
+
+                let badgeClass = percentage >= 75 ? 'badge-high' : (percentage >= 40 ? 'badge-mid' : 'badge-low');
+                let status = percentage >= 75 ? 'On Track' : (percentage >= 40 ? 'Average' : 'Lagging');
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${subject}</strong></td>
+                        <td>${percentage}%</td>
+                        <td><span class="badge ${badgeClass}">${status}</span></td>
+                        <td><i class="fas fa-trash delete-btn" onclick="deleteScore('${data.subject.toLowerCase()}')"></i></td>
+                    </tr>
+                `;
+            });
+
+            updateChart(labels, dataPoints);
+            generateCloudInsight(labels, dataPoints);
+
+        } catch (error) {
+            console.error("Error fetching performance:", error);
+        }
+    }
+
+    // --- Delete a score ---
+    window.deleteScore = async function(subId) {
+        if(confirm("Delete this score?")) {
+            await deleteDoc(doc(db, "students", userRoll, "manual_scores", subId));
+            analyzePerformance();
+        }
+    }
+
+    function updateChart(labels, data) {
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        if (performanceChart) performanceChart.destroy();
+        performanceChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Subject Performance (%)',
+                    data: data,
+                    backgroundColor: 'rgba(102, 187, 106, 0.6)',
+                    borderColor: '#66bb6a',
+                    borderWidth: 2,
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100 } }
+            }
+        });
+    }
+
+    function generateCloudInsight(labels, data) {
+        const insightBox = document.getElementById('aiInsight');
+        const insightText = document.getElementById('insightText');
+        insightBox.style.display = 'block';
+        const minVal = Math.min(...data);
+        const weakestSub = labels[data.indexOf(minVal)];
+        
+        if (minVal < 50) {
+            insightText.innerHTML = `⚠️ You are lagging in <b>${weakestSub}</b> (${minVal}%). Focus on this subject today!`;
+        } else {
+            insightText.innerHTML = `✅ Great job! You are most consistent in <b>${labels[data.indexOf(Math.max(...data))]}</b>.`;
+        }
+    }
+
+    window.onload = analyzePerformance;
+</script>
+</body>
+</html>

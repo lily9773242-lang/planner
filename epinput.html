@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlanMyExam - Advanced Planner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --pastel-blue: #e3f2fd;
+            --pastel-green: #e8f5e9;
+            --mint-green: #66bb6a;
+            --text-dark: #2c3e50;
+            --white-glass: rgba(255, 255, 255, 0.9);
+            --sidebar-width: 260px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; display: flex; }
+
+        /* Sidebar (Same as previous) */
+        .sidebar { width: var(--sidebar-width); background: white; height: 100vh; position: fixed; padding: 30px 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.05); }
+        .logo { font-size: 1.5rem; font-weight: 600; color: var(--mint-green); margin-bottom: 40px; text-align: center; }
+        .sidebar ul { list-style: none; }
+        .sidebar ul li { padding: 15px; margin-bottom: 10px; border-radius: 12px; }
+        .sidebar ul li a { text-decoration: none; color: var(--text-dark); display: flex; align-items: center; gap: 15px; }
+        .sidebar li.active { background: var(--pastel-green); }
+
+        /* Content Area */
+        .content { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; }
+        .planner-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; }
+
+        .glass-card {
+            background: var(--white-glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        input, select, textarea {
+            width: 100%; padding: 12px; margin: 8px 0;
+            border: 2px solid var(--pastel-blue); border-radius: 10px; outline: none;
+        }
+        
+        textarea { height: 100px; resize: none; font-size: 0.9rem; }
+
+        .btn-primary {
+            width: 100%; padding: 12px; background: var(--mint-green); color: white;
+            border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px;
+        }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { text-align: left; padding: 12px; background: var(--pastel-blue); font-size: 0.9rem; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+    <h2 class="logo">PlanMyExam</h2>
+    <ul>
+        <li>
+            <a href="index.html">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+        </li>
+        
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+
+        <li class="active" >
+            <a href="epinput.html"><i class="fas fa-calendar-alt"></i> Exam Planner</a>
+        </li>
+        <li>
+            <a href="tracker.html"><i class="fas fa-tasks"></i> Study Tracker</a>
+        </li>
+        <li >
+            <a href="performance.html"><i class="fas fa-chart-bar"></i> Performance Analyzer</a>
+        </li>
+        <li>
+            <a href="flashcards.html"><i class="fas fa-clone"></i> Flashcards</a>
+        </li>
+        <li>
+            <a href="pyq.html"><i class="fas fa-history"></i> PYQ Analyzer</a>
+        </li>
+        <li>
+            <a href="chat.html"><i class="fas fa-robot"></i> Chatbot</a>
+        </li>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+        
+        <li><a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+    </ul>
+</nav>
+    <main class="content">
+        <header style="margin-bottom: 30px;">
+            <h1>Exam Planner</h1>
+            <p>Enter your syllabus topics to generate a structured timeline.</p>
+        </header>
+
+        <div class="planner-grid">
+            <section class="form-section">
+                <div class="glass-card">
+                    <h3><i class="fas fa-edit"></i> Subject Details</h3>
+                    <form id="examForm">
+                        <input type="text" id="subjectName" placeholder="Subject Name" required>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                            <div>
+                                <label style="font-size:0.7rem; font-weight:600;">Exam Date</label>
+                                <input type="date" id="examDate" required>
+                            </div>
+                            <div>
+                                <label style="font-size:0.7rem; font-weight:600;">Daily Hours</label>
+                                <select id="studyHours">
+                                    <option value="2">2 Hours</option>
+                                    <option value="4">4 Hours</option>
+                                    <option value="6">6 Hours</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <label style="font-size:0.7rem; font-weight:600; margin-top:10px; display:block;">Syllabus Topics (Comma separated)</label>
+                        <textarea id="topicsList" placeholder="e.g. Arrays, Linked Lists, Stacks, Queues, Trees, Graphs" required></textarea>
+                        
+                        <button type="submit" class="btn-primary">Generate & Sync Plan</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="plan-section">
+                <div class="glass-card">
+                    <h3>Review Schedule</h3>
+                    <div id="planSummary" style="font-size: 0.85rem; margin-bottom: 10px; color: var(--mint-green); font-weight: 600;"></div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Topics to Cover</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="2" style="text-align:center; color:#999;">Your plan will appear here.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+<script type="module">
+    // 1. Import your database connection from the file we made in VS Code
+    import { db } from './firebase-config.js';
+    import { doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    document.getElementById('examForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const subject = document.getElementById('subjectName').value.trim();
+        const examDateInput = document.getElementById('examDate').value;
+        const studyHours = document.getElementById('studyHours').value;
+        const examDate = new Date(examDateInput);
+        const topicsRaw = document.getElementById('topicsList').value;
+        const today = new Date();
+        today.setHours(0,0,0,0); // Reset time to start of day for accurate calculation
+        
+        // --- LOGIC: GENERATE THE PLAN ---
+        const topics = topicsRaw.split(',').map(t => t.trim()).filter(t => t !== "");
+        const timeDiff = examDate.getTime() - today.getTime();
+        const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+        if (daysLeft <= 0) return alert("Please select a date in the future!");
+        if (topics.length === 0) return alert("Please enter at least one topic!");
+
+        const topicsPerDay = Math.ceil(topics.length / daysLeft);
+        const studyPlan = [];
+
+        for (let i = 0; i < daysLeft; i++) {
+            const currentDate = new Date(today);
+            currentDate.setDate(today.getDate() + i);
+            
+            const startIdx = i * topicsPerDay;
+            const dailyTopics = topics.slice(startIdx, startIdx + topicsPerDay);
+
+            if (dailyTopics.length > 0) {
+                studyPlan.push({
+                    // Standardized date format for the Tracker page
+                    date: currentDate.toISOString().split('T')[0], 
+                    topic: dailyTopics.join(", "),
+                    completed: false
+                });
+            }
+        }
+
+        // --- FIREBASE: SYNC TO CLOUD ---
+        // Using "userRoll" consistently across all PlanMyExam pages
+        const userRoll = localStorage.getItem("userRoll") || "yams"; 
+
+        try {
+            const planRef = doc(db, "students", userRoll, "plans", subject.toLowerCase());
+            
+            await setDoc(planRef, {
+                subject: subject,
+                examDate: examDateInput,
+                studyHours: studyHours,
+                plan: studyPlan,
+                lastUpdated: new Date()
+            });
+
+            // UI Feedback
+            document.getElementById('planSummary').innerHTML = `
+                <i class="fas fa-check-circle"></i> ${subject} Plan synced! <br>
+                Preparing ${topics.length} topics over ${daysLeft} days.
+            `;
+            
+            renderTable(studyPlan);
+            alert("Plan successfully saved to the cloud! ☁️ Check the 'Study Tracker' to start ticking off topics.");
+        } catch (error) {
+            console.error("Firebase Sync Error:", error);
+            alert("Sync failed. Make sure you ran 'firebase deploy' in your VS Code terminal!");
+        }
+    });
+
+    function renderTable(plan) {
+        const tableBody = document.getElementById('tableBody');
+        tableBody.innerHTML = '';
+        plan.forEach(item => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td style="font-weight:600; color:var(--text-dark);">${item.date}</td>
+                <td>${item.topic}</td>
+            `;
+            tableBody.appendChild(row);
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor AI - PlanMyExam</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --mint-green: #66bb6a;
+            --pastel-blue: #e3f2fd;
+            --pastel-green: #e8f5e9;
+            --text-dark: #2c3e50;
+            --white-glass: rgba(255, 255, 255, 0.95);
+            --sidebar-width: 260px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; display: flex; color: var(--text-dark); }
+
+        .sidebar { width: var(--sidebar-width); background: white; height: 100vh; position: fixed; padding: 30px 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.05); z-index: 100; }
+        .logo { font-size: 1.5rem; font-weight: 600; color: var(--mint-green); margin-bottom: 40px; text-align: center; }
+        .sidebar ul { list-style: none; }
+        .sidebar ul li { padding: 12px; margin-bottom: 8px; border-radius: 12px; transition: 0.3s; }
+        .sidebar ul li a { text-decoration: none; color: var(--text-dark); display: flex; align-items: center; gap: 15px; font-size: 0.9rem; }
+        .sidebar li.active { background: var(--pastel-green); }
+
+        .content { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); height: 100vh; display: flex; flex-direction: column; padding: 25px; }
+        
+        .chat-wrapper {
+            flex: 1;
+            background: var(--white-glass);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.4);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 20px 30px;
+            background: white;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bot-profile { display: flex; align-items: center; gap: 15px; }
+        .bot-avatar { width: 45px; height: 45px; background: var(--mint-green); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+
+        .messages-container { flex: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+
+        .msg { max-width: 80%; padding: 14px 20px; border-radius: 18px; font-size: 0.95rem; line-height: 1.6; animation: pop 0.3s ease; white-space: pre-wrap; word-wrap: break-word; }
+        @keyframes pop { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .bot-msg { align-self: flex-start; background: white; border: 1px solid #eee; border-bottom-left-radius: 2px; color: #333; }
+        .user-msg { align-self: flex-end; background: var(--mint-green); color: white; border-bottom-right-radius: 2px; box-shadow: 0 4px 10px rgba(102, 187, 106, 0.2); }
+
+        .bot-msg strong { color: #2e7d32; }
+
+        .input-bar { padding: 20px 30px; background: white; display: flex; gap: 15px; align-items: center; border-top: 1px solid #eee; }
+        input { flex: 1; padding: 14px 25px; border: 2px solid var(--pastel-blue); border-radius: 30px; outline: none; transition: 0.3s; font-size: 0.95rem; }
+        input:focus { border-color: var(--mint-green); }
+
+        .send-btn { background: var(--mint-green); color: white; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
+        .send-btn:hover { transform: scale(1.1); background: #4caf50; }
+
+        .typing-pill { font-size: 0.75rem; color: #888; margin: 0 0 10px 30px; display: none; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <h2 class="logo">PlanMyExam</h2>
+        <ul>
+            <li><a href="index.html"><i class="fas fa-home"></i> Dashboard</a></li>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+            <li><a href="epinput.html"><i class="fas fa-calendar-alt"></i> Exam Planner</a></li>
+            <li><a href="tracker.html"><i class="fas fa-tasks"></i> Study Tracker</a></li>
+            <li><a href="performance.html"><i class="fas fa-chart-bar"></i> Performance Analyzer</a></li>
+            <li><a href="flashcards.html"><i class="fas fa-clone"></i> Flashcards</a></li>
+            <li><a href="pyq.html"><i class="fas fa-history"></i> PYQ Analyzer</a></li>
+            <li class="active"><a href="chat.html"><i class="fas fa-robot"></i> Mentor AI</a></li>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+            <li><a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <div class="chat-wrapper">
+            <div class="chat-header">
+                <div class="bot-profile">
+                    <div class="bot-avatar"><i class="fas fa-user-graduate"></i></div>
+                    <div>
+                        <h4 id="botName">Mentor AI</h4>
+                        <p style="font-size: 0.7rem; color: #4cd137;"><i class="fas fa-shield-alt"></i> Academic Guard Active</p>
+                    </div>
+                </div>
+                <button onclick="window.location.reload()" title="Clear Chat" style="background:none; border:none; cursor:pointer; color:#999;"><i class="fas fa-sync-alt"></i></button>
+            </div>
+
+            <div class="messages-container" id="chatWindow">
+                <div class="msg bot-msg">Welcome! I am your <strong>PlanMyExam Mentor</strong>. 📖<br><br>I can explain technical topics (OS, Java, etc.) or show your <strong>"progress"</strong> from your planner. What are we studying today?</div>
+            </div>
+
+            <div id="typing" class="typing-pill">Mentor is thinking...</div>
+
+            <form class="input-bar" id="chatForm">
+                <input type="text" id="userInput" placeholder="Ask about Deadlocks, OOPs, or your progress..." autocomplete="off">
+                <button type="submit" class="send-btn"><i class="fas fa-paper-plane"></i></button>
+            </form>
+        </div>
+    </main>
+<script type="module">
+    import { db } from './firebase-config.js';
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    // 1. GLOBAL CONFIG
+    // Note: Ensure this API key is active in Google AI Studio
+    const API_KEY = "AIzaSyDTMcGqkNsnrlp8_pfbQbNfhkaHacnkTS8"; 
+    // Change the URL to use v1 (more stable) and a current model name
+const BASE_URL = "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent";
+
+    const chatWindow = document.getElementById('chatWindow');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const typing = document.getElementById('typing');
+
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        addMessage(text, 'user-msg');
+        userInput.value = '';
+        
+        typing.style.display = 'block';
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        let responseText = "";
+
+        // Check for Progress keywords
+        const progressKeywords = ["progress", "status", "how am i doing", "report", "completed", "score"];
+        const isProgressQuery = progressKeywords.some(word => text.toLowerCase().includes(word));
+
+        if (isProgressQuery) {
+            responseText = await getCloudProgress();
+        } else {
+            // Updated Prompt to ensure Gemini behaves like a Mentor
+            const mentorPrompt = `Context: You are a helpful Academic Mentor for an IT student. Answer the following question clearly and concisely: ${text}`;
+            responseText = await askAI(mentorPrompt);
+        }
+
+        typing.style.display = 'none';
+        animateResponse(responseText);
+    });
+
+    // --- FIXED AI LOGIC ---
+    async function askAI(prompt) {
+        try {
+            const res = await fetch(`${BASE_URL}?key=${API_KEY}`, {
+                method: "POST",
+                headers: { 
+                    "Content-Type": "application/json" 
+                },
+                body: JSON.stringify({
+                    contents: [{ 
+                        parts: [{ text: prompt }] 
+                    }]
+                })
+            });
+
+            const data = await res.json();
+
+            // Debugging: This will show the real error in your browser console (F12)
+            if (data.error) {
+                console.error("Gemini API Error:", data.error.message);
+                return `⚠️ **API Error:** ${data.error.message}`;
+            }
+
+            if (data.candidates && data.candidates[0].content) {
+                return data.candidates[0].content.parts[0].text;
+            } else {
+                return "I understood the question, but I couldn't generate a response. Try rephrasing!";
+            }
+        } catch (err) {
+            console.error("Connection Error:", err);
+            return "⚠️ **Connection Lost:** I can't reach the Gemini cloud. Check your internet or API key.";
+        }
+    }
+
+    // --- FIREBASE DATA SYNC ---
+    async function getCloudProgress() {
+        // Fallback to "yams" if no roll number is found
+        const userRoll = localStorage.getItem("userRoll") || "yams";
+        try {
+            const snap = await getDocs(collection(db, "students", userRoll, "plans"));
+            
+            if (snap.empty) return "I don't see any study plans! Go to the **Exam Planner** to add your subjects.";
+            
+            let report = "📝 **Your Academic Progress Report:**\n\n";
+            snap.forEach(doc => {
+                const data = doc.data();
+                const planItems = data.plan || [];
+                const done = planItems.filter(p => p.completed).length;
+                const total = planItems.length;
+                const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                
+                let emoji = pct === 100 ? "✅" : (pct > 50 ? "📈" : "⏳");
+                report += `${emoji} **${doc.id.toUpperCase()}**: ${pct}% complete (${done}/${total} topics)\n`;
+            });
+            return report;
+        } catch (e) {
+            console.error("Firebase Error:", e);
+            return "⚠️ **Database Error:** I couldn't reach your study records in Firestore.";
+        }
+    }
+
+    // --- UI HELPERS ---
+    function addMessage(text, type) {
+        const div = document.createElement('div');
+        div.className = `msg ${type}`;
+        div.innerText = text;
+        chatWindow.appendChild(div);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function animateResponse(text) {
+        const div = document.createElement('div');
+        div.className = 'msg bot-msg';
+        
+        // This converts the AI's markdown (like **bold**) into HTML tags
+        let formatted = text
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\n/g, "<br>");
+
+        div.innerHTML = formatted;
+        chatWindow.appendChild(div);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Year PYQ Analyzer - PlanMyExam</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/dist/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --pastel-blue: #e3f2fd;
+            --pastel-green: #e8f5e9;
+            --mint-green: #66bb6a;
+            --text-dark: #2c3e50;
+            --white-glass: rgba(255, 255, 255, 0.9);
+            --sidebar-width: 260px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; display: flex; color: var(--text-dark); }
+
+        /* Sidebar */
+        .sidebar { width: var(--sidebar-width); background: white; height: 100vh; position: fixed; padding: 30px 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.05); }
+        .logo { font-size: 1.5rem; font-weight: 600; color: var(--mint-green); margin-bottom: 40px; text-align: center; }
+        .sidebar ul { list-style: none; }
+        .sidebar ul li { padding: 15px; margin-bottom: 10px; border-radius: 12px; }
+        .sidebar ul li a { text-decoration: none; color: var(--text-dark); display: flex; align-items: center; gap: 15px; }
+        .sidebar li.active { background: var(--pastel-green); }
+
+        /* Content */
+        .content { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding: 40px; }
+
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; }
+
+        .glass-card {
+            background: var(--white-glass);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        /* Form Elements */
+        input, select, textarea {
+            width: 100%; padding: 12px; margin: 10px 0;
+            border: 2px solid var(--pastel-blue); border-radius: 10px; outline: none;
+        }
+        
+        textarea { height: 120px; resize: none; font-size: 0.85rem; }
+
+        .btn {
+            width: 100%; padding: 12px; border: none; border-radius: 10px;
+            font-weight: 600; cursor: pointer; transition: 0.3s;
+        }
+        .btn-add { background: var(--mint-green); color: white; }
+        .btn-analyze { background: var(--text-dark); color: white; margin-top: 10px; }
+
+        /* Chips for Years */
+        .year-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .chip {
+            background: var(--pastel-blue); padding: 5px 12px; 
+            border-radius: 15px; font-size: 0.75rem; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .chip i { cursor: pointer; color: #e74c3c; }
+
+        /* Results */
+        .result-item {
+            display: flex; justify-content: space-between; padding: 12px;
+            background: white; border-radius: 10px; margin-bottom: 8px;
+            border-left: 4px solid var(--mint-green);
+        }
+        .priority-high { border-left-color: #ff5252; background: #fff5f5; }
+    </style>
+</head>
+<body>
+
+  <nav class="sidebar">
+    <h2 class="logo">PlanMyExam</h2>
+    <ul>
+        <li>
+            <a href="index.html">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+        </li>
+        
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+
+        <li >
+            <a href="epinput.html"><i class="fas fa-calendar-alt"></i> Exam Planner</a>
+        </li>
+        <li>
+            <a href="tracker.html"><i class="fas fa-tasks"></i> Study Tracker</a>
+        </li>
+        <li >
+            <a href="performance.html"><i class="fas fa-chart-bar"></i> Performance Analyzer</a>
+        </li>
+        <li>
+            <a href="flashcards.html"><i class="fas fa-clone"></i> Flashcards</a>
+        </li>
+        <li class="active">
+            <a href="pyq.html"><i class="fas fa-history"></i> PYQ Analyzer</a>
+        </li>
+        <li>
+            <a href="chat.html"><i class="fas fa-robot"></i> Chatbot</a>
+        </li>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+        
+        <li><a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+    </ul>
+</nav>
+
+
+    <main class="content">
+        <header style="margin-bottom: 30px;">
+            <h1>PYQ Multi-Year Analyzer</h1>
+            <p>Upload papers from different years to find recurring high-weightage topics.</p>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="left-panel">
+                <div class="glass-card">
+                    <h3><i class="fas fa-folder-plus"></i> Add Question Paper</h3>
+                    
+                    <label>Select Subject</label>
+                    <input type="text" id="subInput" placeholder="e.g. Operating Systems">
+                    
+                    <label>Exam Year</label>
+                    <input type="number" id="yearInput" placeholder="e.g. 2024">
+                    
+                    <label>Paste Questions</label>
+                    <textarea id="textInput" placeholder="Paste all questions from this year's paper here..."></textarea>
+                    
+                    <button class="btn btn-add" onclick="savePaper()">Save Paper to Subject</button>
+                </div>
+
+                <div class="glass-card">
+                    <h3><i class="fas fa-university"></i> Current Papers</h3>
+                    <div id="paperStatus" style="font-size: 0.85rem; color: #666;">No papers added yet.</div>
+                    <div class="year-chips" id="yearContainer"></div>
+                    
+                    <button class="btn btn-analyze" id="analyzeBtn" onclick="runGlobalAnalysis()" style="display:none;">
+                        Analyze Trends Across Years
+                    </button>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="glass-card" id="outputCard" style="display:none;">
+                    <h3><i class="fas fa-chart-line"></i> Trend Results</h3>
+                    <canvas id="pyqChart" style="max-height: 250px; margin: 20px 0;"></canvas>
+                    
+                    <div id="priorityList"></div>
+                    
+                    <p style="font-size: 0.75rem; color: #888; margin-top: 15px;">
+                        *Analysis based on frequency patterns across all saved papers.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+    import { db } from './firebase-config.js';
+    import { 
+        collection, 
+        addDoc, 
+        getDocs, 
+        query, 
+        orderBy 
+    } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    let papersStore = []; 
+    let pyqChart; // Global variable for the chart
+    const userRoll = localStorage.getItem("userRoll") || "yams";
+
+    // 1. Save Paper to Firebase
+    window.savePaper = async function() {
+        const subInput = document.getElementById('subInput');
+        const yearInput = document.getElementById('yearInput');
+        const textInput = document.getElementById('textInput');
+
+        const sub = subInput.value.trim();
+        const year = yearInput.value.trim();
+        const text = textInput.value.trim();
+
+        if(!sub || !year || !text) return alert("Please fill all fields!");
+
+        try {
+            await addDoc(collection(db, "students", userRoll, "pyqs"), {
+                subject: sub.toLowerCase(),
+                year: year,
+                questions: text,
+                createdAt: new Date()
+            });
+            alert(`Paper for ${sub} (${year}) synced to Cloud! ☁️`);
+            
+            // Clear inputs
+            yearInput.value = '';
+            textInput.value = '';
+            
+            loadCurrentPapers(); 
+        } catch (e) { 
+            console.error("Save Error:", e);
+            alert("Error saving. Check if your Firebase rules are set to 'true'.");
+        }
+    }
+
+    // 2. Load list of added papers from Cloud
+    async function loadCurrentPapers() {
+        const container = document.getElementById('yearContainer');
+        const status = document.getElementById('paperStatus');
+        container.innerHTML = '<p style="font-size:0.8rem;">Syncing papers...</p>';
+        
+        try {
+            const q = query(collection(db, "students", userRoll, "pyqs"), orderBy("year", "desc"));
+            const querySnapshot = await getDocs(q);
+            
+            container.innerHTML = '';
+            papersStore = [];
+
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                papersStore.push(data);
+                
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                chip.innerHTML = `${data.year} (${data.subject.toUpperCase()})`;
+                container.appendChild(chip);
+            });
+
+            if(papersStore.length > 0) {
+                status.innerText = `${papersStore.length} papers found in cloud.`;
+                document.getElementById('analyzeBtn').style.display = 'block';
+            } else {
+                status.innerText = "No papers added yet.";
+            }
+        } catch (e) { console.error("Load Error:", e); }
+    }
+
+    // 3. Run Analysis with Filtering and Visual Chart
+    window.runGlobalAnalysis = function() {
+        const currentSubject = document.getElementById('subInput').value.trim().toLowerCase();
+
+        if (!currentSubject) {
+            return alert("Enter the subject name (e.g., 'java') to filter the analysis!");
+        }
+
+        const filteredPapers = papersStore.filter(p => p.subject === currentSubject);
+
+        if (filteredPapers.length === 0) {
+            return alert(`No papers found for "${currentSubject}". Add papers for this subject first!`);
+        }
+
+        // Expanded IT Syllabus Keywords
+        const syllabusKeywords = [
+            "Interface", "Inheritance", "Exception", "Threads", "JVM", 
+            "Deadlock", "Paging", "Garbage", "Polymorphism", "SQL", "Normalisation"
+        ];
+
+        const topicCounts = {};
+        syllabusKeywords.forEach(topic => topicCounts[topic] = 0);
+
+        filteredPapers.forEach(paper => {
+            const paperText = paper.questions.toUpperCase();
+            syllabusKeywords.forEach(topic => {
+                if (paperText.includes(topic.toUpperCase())) {
+                    topicCounts[topic]++;
+                }
+            });
+        });
+
+        const sortedResults = Object.entries(topicCounts)
+            .filter(([topic, count]) => count > 0)
+            .sort((a, b) => b[1] - a[1]);
+
+        displayFinalReport(sortedResults, filteredPapers.length, currentSubject);
+        renderPyqChart(sortedResults);
+    }
+
+    // 4. Update the List Report
+    function displayFinalReport(entries, totalPapers, subjectName) {
+        document.getElementById('outputCard').style.display = 'block';
+        const list = document.getElementById('priorityList');
+        list.innerHTML = `<h4 style="margin-bottom:15px; color:var(--mint-green);">High-Weightage Topics: ${subjectName.toUpperCase()}</h4>`;
+
+        entries.forEach(([topic, count]) => {
+            const frequency = (count / totalPapers) * 100;
+            const isHigh = frequency >= 60;
+
+            list.innerHTML += `
+                <div class="result-item ${isHigh ? 'priority-high' : ''}">
+                    <div>
+                        <span style="font-weight:600;">${topic}</span>
+                        <div style="font-size: 0.7rem; color: #7f8c8d;">Found in ${Math.round(frequency)}% of papers</div>
+                    </div>
+                    <span style="font-weight: bold; color: ${isHigh ? '#ff5252' : '#66bb6a'};">
+                        ${count}/${totalPapers}
+                    </span>
+                </div>
+            `;
+        });
+    }
+
+    // 5. Render the Frequency Chart
+    function renderPyqChart(entries) {
+        const ctx = document.getElementById('pyqChart').getContext('2d');
+        if (pyqChart) pyqChart.destroy();
+
+        pyqChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: entries.map(e => e[0]),
+                datasets: [{
+                    label: 'Frequency Across Papers',
+                    data: entries.map(e => e[1]),
+                    backgroundColor: 'rgba(102, 187, 106, 0.5)',
+                    borderColor: '#66bb6a',
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+    }
+
+    window.onload = loadCurrentPapers;
+</script>
+</body>
+</html>
